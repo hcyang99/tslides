@@ -1,0 +1,7 @@
+\begin{tikzpicture}[node distance=9mm, minimum height=8mm]
+  \node[wavebox, minimum width=27mm] (source) {Slide DSL};
+  \node[greenbox, minimum width=28mm, right=of source] (build) {LuaHBTeX};
+  \node[bucketbox, minimum width=27mm, right=of build] (output) {F\# layout IR};
+  \draw[flowarrow] (source) -- (build);
+  \draw[flowarrow] (build) -- (output);
+\end{tikzpicture}

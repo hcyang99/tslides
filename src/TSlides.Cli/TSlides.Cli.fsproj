@@ -1,0 +1,21 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>tslides</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TSlides.Core/TSlides.Core.fsproj" />
+    <ProjectReference Include="../TSlides.Skia/TSlides.Skia.fsproj" />
+    <ProjectReference Include="../TSlides.OpenXml/TSlides.OpenXml.fsproj" />
+    <Compile Include="WorkspaceInit.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../examples/starter/.gitignore;../../examples/starter/README.md;../../examples/starter/tslides.json;../../examples/starter/talk.tslides.tex"
+             Link="starter/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../docs/authoring.md;../../docs/setup.md"
+             Link="docs/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "decks": [
+    { "name": "talk", "source": "talk.tslides.tex" }
+  ]
+}

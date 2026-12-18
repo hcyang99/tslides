@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TSlides.Core/TSlides.Core.fsproj" />
+    <Project Path="src/TSlides.Skia/TSlides.Skia.fsproj" />
+    <Project Path="src/TSlides.Svg/TSlides.Svg.fsproj" />
+    <Project Path="src/TSlides.OpenXml/TSlides.OpenXml.fsproj" />
+    <Project Path="src/TSlides.Cli/TSlides.Cli.fsproj" />
+    <Project Path="src/TSlides.Tests/TSlides.Tests.fsproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tslides.local/schemas/tslides-manifest-v1.schema.json",
+  "title": "TSlides workspace manifest (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "decks"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri-reference",
+      "minLength": 1
+    },
+    "version": { "type": "integer", "const": 1 },
+    "template": {
+      "$ref": "#/$defs/path",
+      "description": "Workspace template JSON. If omitted, use the bundled default."
+    },
+    "outDir": {
+      "$ref": "#/$defs/path",
+      "description": "Workspace output root, relative to the manifest.",
+      "default": "build"
+    },
+    "decks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/deck" }
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "A nonblank filesystem path relative to the manifest."
+    },
+    "deck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "source"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "description": "Unique deck name used for CLI selection, the output subdirectory, and output filenames. Leading dots are not allowed."
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "The deck's single DSL entry-point file, typically a .tslides.tex file. List figure references in the DSL, not in the manifest."
+        },
+        "template": {
+          "$ref": "#/$defs/path",
+          "description": "Optional override of the workspace template."
+        },
+        "outDir": {
+          "$ref": "#/$defs/path",
+          "description": "Optional override of the output root. The deck name is appended to this path."
+        }
+      }
+    }
+  }
+}

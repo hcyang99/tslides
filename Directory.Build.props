@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <Copyright>Copyright (c) 2026 TSlides contributors</Copyright>
+  </PropertyGroup>
+</Project>

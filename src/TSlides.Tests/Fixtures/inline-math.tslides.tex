@@ -1,0 +1,15 @@
+\begin{deck}
+  \footer[numbers=on]{Inline math fixture}
+  \begin{slide}[id=inline-math]{Editable math with a font fallback}
+    \para[id=mixed]{Before \math{x_i^2 \leq y} and \math{\alpha \neq \infty} after.\\This second line stays in the same text box.}
+    \para[id=cmu-only]{One TeX point is \math{65\,536} sp.}
+    \begin{table}[id=math-table,cols=lr]{Math inside a native table}
+      \head{Condition}{Value}
+      \row{If \math{a \in A}, continue.}{\math{a/b}}
+    \end{table}
+    \begin{equation}[id=display-fraction]
+      y=\frac{a}{b}
+    \end{equation}
+    \appear[step=1]{mixed}
+  \end{slide}
+\end{deck}

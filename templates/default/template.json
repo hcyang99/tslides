@@ -1,0 +1,192 @@
+{
+  "name": "TSlides Default",
+  "fonts": {
+    "sans": {
+      "regular": "fonts/cmunss.ttf",
+      "bold": "fonts/cmunsx.ttf",
+      "italic": "fonts/cmunsi.ttf",
+      "boldItalic": "fonts/cmunso.ttf"
+    },
+    "mono": {
+      "regular": "fonts/cmuntt.ttf",
+      "bold": "fonts/cmuntb.ttf",
+      "italic": "fonts/cmunit.ttf",
+      "boldItalic": "fonts/cmuntx.ttf"
+    },
+    "inlineMathFallback": "fonts/DejaVuSans.ttf",
+    "displayMath": "fonts/DejaVuMathTeXGyre.ttf"
+  },
+  "canvas": {
+    "widthMm": 160,
+    "heightMm": 90
+  },
+  "colors": {
+    "background": "FFFFFF",
+    "ink": "1A1A1A",
+    "muted": "6E6E6E",
+    "deckTitle": "110CDD",
+    "slideTitle": "4C49E6",
+    "slideNumber": "000000",
+    "panelTitle": "FFFFFF",
+    "panelBody": "000000",
+    "infoHeader": "1491C6",
+    "infoFill": "F3FBFE",
+    "exampleHeader": "34791B",
+    "exampleFill": "F4F9F4",
+    "alertHeader": "D7792D",
+    "alertFill": "FEF9F5",
+    "secondaryBackground": "EDF0F4",
+    "followedLink": "177589"
+  },
+  "figureColors": {
+    "SkyBlue": "17ABE9",
+    "Orange": "EF8632",
+    "Green": "3D8E20",
+    "Coral": "F88379",
+    "Amethyst": "8840A4"
+  },
+  "text": {
+    "openingTitle": 23.6,
+    "subtitle": 13.7,
+    "author": 9.9,
+    "slideTitle": 14.3,
+    "footer": 5,
+    "prose": 9,
+    "proseLeading": 11,
+    "nonProseLeadingRatio": 1.25,
+    "mono": 10.4,
+    "list": 10.4,
+    "panelTitle": 12,
+    "panelBody": 9,
+    "code": 8,
+    "table": 8.5,
+    "tableCaption": 9,
+    "figureCaption": 7.6,
+    "displayMath": 11.4,
+    "panelMath": 9
+  },
+  "spacing": {
+    "slideTitleTop": 6,
+    "slideTitleInset": 8,
+    "contentInset": 20,
+    "afterSlideTitle": 9,
+    "openingTop": 69,
+    "openingInset": 28,
+    "afterOpeningTitle": 5,
+    "afterSubtitle": 9.5,
+    "openingBottomClearance": 19.11811023622,
+    "contentBottomClearance": 20.11811023622,
+    "footerLeft": 10,
+    "footerRight": 3,
+    "footerBottom": 3,
+    "footerGap": 4,
+    "footerClearance": 5,
+    "numberWidth": 14,
+    "columnGap": 11.3,
+    "panelTop": 2,
+    "panelBottom": 4,
+    "panelInset": 6,
+    "panelStripPadding": 2,
+    "panelTitleGap": 5.5,
+    "panelCorner": 4,
+    "blockGap": 6,
+    "paragraphGap": 4.5,
+    "listGap": 4.5,
+    "smallGap": 3,
+    "mediumGap": 6,
+    "largeGap": 12,
+    "listMarkerWidth": 13.7,
+    "listMarkerGap": 4.3,
+    "bulletSize": 5,
+    "bulletInset": 1,
+    "slideBulletRise": 2.392,
+    "panelBulletRise": 2.07,
+    "figureCaptionGap": 3
+  },
+  "table": {
+    "cellInset": 3.8,
+    "cellPadding": 2,
+    "captionGap": 3,
+    "outerRule": 0.75,
+    "innerRule": 0.4
+  },
+  "backgrounds": {
+    "madrid-cover": {
+      "backgroundColor": "FFFFFF",
+      "artwork": [
+        { "src": "artwork/madrid-cover.svg" }
+      ]
+    }
+  },
+  "layouts": {
+    "madrid-cover": {
+      "background": "madrid-cover",
+      "textBoxes": {
+        "title": {
+          "field": "title",
+          "rectMm": [13, 20.5, 134, 17.5],
+          "font": "sans",
+          "sizePt": 20,
+          "align": "center",
+          "color": "FFFFFF"
+        },
+        "subtitle": {
+          "field": "subtitle",
+          "rectMm": [13, 38, 134, 7.5],
+          "font": "sans",
+          "sizePt": 12,
+          "align": "center",
+          "color": "FFFFFF"
+        },
+        "author": {
+          "field": "author",
+          "rectMm": [18, 54, 124, 6.5],
+          "font": "sans",
+          "sizePt": 10.5,
+          "align": "center",
+          "color": "1A1A1A"
+        },
+        "institute": {
+          "field": "institute",
+          "rectMm": [18, 60.5, 124, 6],
+          "font": "sans",
+          "sizePt": 9.5,
+          "align": "center",
+          "color": "1A1A1A"
+        },
+        "date": {
+          "field": "date",
+          "rectMm": [18, 67, 124, 6],
+          "font": "sans",
+          "sizePt": 9.5,
+          "align": "center",
+          "color": "1A1A1A"
+        },
+        "footer-author": {
+          "field": "author",
+          "rectMm": [0, 85.8, 53.333, 3.4],
+          "font": "sans",
+          "sizePt": 6,
+          "align": "center",
+          "color": "FFFFFF"
+        },
+        "footer-title": {
+          "field": "title",
+          "rectMm": [53.333, 85.8, 53.334, 3.4],
+          "font": "sans",
+          "sizePt": 6,
+          "align": "center",
+          "color": "FFFFFF"
+        },
+        "footer-date": {
+          "field": "date",
+          "rectMm": [106.667, 85.8, 53.333, 3.4],
+          "font": "sans",
+          "sizePt": 6,
+          "align": "center",
+          "color": "FFFFFF"
+        }
+      }
+    }
+  }
+}

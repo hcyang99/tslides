@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "outDir": "../../build",
+  "decks": [
+    { "name": "compiler-tour", "source": "compiler-tour.tslides.tex" }
+  ]
+}

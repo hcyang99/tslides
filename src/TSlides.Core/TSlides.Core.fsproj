@@ -1,0 +1,23 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TSlides.Svg/TSlides.Svg.fsproj" />
+    <Compile Include="Model.fs" />
+    <Compile Include="OpenType.fs" />
+    <Compile Include="Toolchain.fs" />
+    <Compile Include="Cache.fs" />
+    <Compile Include="Manifest.fs" />
+    <Compile Include="Templates.fs" />
+    <Compile Include="Parser.fs" />
+    <Compile Include="TeX.fs" />
+    <Compile Include="Build.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Runtime/*" Link="tex/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../templates/default/**/*" Link="templates/default/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../schemas/*.json" Link="schemas/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

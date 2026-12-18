@@ -1,0 +1,113 @@
+\documentclass{article}
+\input{fonts.tex}
+\usepackage{graphicx,luatexbase}
+\pagestyle{empty}
+\newattribute\deckbox
+\newattribute\decktext
+\newattribute\decksource
+\newattribute\deckinline
+\directlua{for _, name in ipairs({"box","text","source","inline"}) do
+  token.set_macro("DeckAttr" .. name, tostring(luatexbase.attributes["deck" .. name]), "global")
+end}
+\pdfvariable horigin=0pt
+\pdfvariable vorigin=0pt
+\AtBeginDocument{\pagewidth=\DeckPageWidth\relax\pageheight=\DeckPageHeight\relax}
+\directlua{deck_origin_x=\number\dimexpr\pdfvariable horigin\relax;
+  deck_origin_y=\number\dimexpr\pdfvariable vorigin\relax; dofile("measure.lua")}
+\parindent=0pt
+\parskip=0pt
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\lefthyphenmin=63
+\righthyphenmin=63
+\newdimen\DeckLeftWidth
+\newdimen\DeckRightWidth
+\newif\ifDeckProse
+\newcommand\DeckProse[1]{{\DeckProsetrue#1}}
+\newcommand\DeckText[4]{%
+  \vbox attr \DeckAttrbox\space #1 attr \DeckAttrtext\space #1{%
+    \ifDeckProse
+      \fontsize{#2bp}{\DeckProseLeading}\selectfont
+    \else
+      \fontsize{#2bp}{\dimexpr#2bp*\DeckNonProseLeadingScale/1000000\relax}\selectfont
+    \fi
+    % Restore baseline spacing inside text after the block's \offinterlineskip.
+    \lineskiplimit=0pt \lineskip=1bp
+    \leftskip=0pt \rightskip=0pt \parfillskip=0pt
+    \ifcase#3 \rightskip=0pt plus 1fil\or
+         \leftskip=0pt plus 1fil \rightskip=0pt plus 1fil\or
+         \leftskip=0pt plus 1fil\fi
+    \noindent\strut#4\ifDeckProse\strut\fi\par}}
+\newcommand\DeckChar[2]{{\attribute\DeckAttrsource=#1\relax
+  \iffontchar\font#2\relax\char#2\relax\else\errmessage{TSLIDES-MISSING:#1}\fi}}
+\newcommand\DeckSpace[1]{{\attribute\DeckAttrsource=#1\relax\space}}
+\newcommand\DeckFixedSpace[1]{\hbox{\DeckChar{#1}{32}}}
+\newcommand\DeckBreak{\break\strut}
+\newcommand\DeckInline[2]{\hbox attr \DeckAttrinline\space #1{$\textstyle#2$}}
+\newcommand\DeckMathChar[2]{%
+  \attribute\DeckAttrsource=#1\relax
+  \iffontchar\font#2\relax\else\DeckMathFallback\fi
+  \iffontchar\font#2\relax\char#2\relax
+  \else\errmessage{TSLIDES-MATH-GLYPH:#1}\fi}
+\newcommand\DeckFigure[3]{%
+  \hbox to \hsize{\hfil\hbox attr \DeckAttrbox\space #1{\includegraphics[width=#2]{#3}}\hfil}}
+\newcommand\DeckNaturalPicture[2]{%
+  \hbox to \hsize{\hfil\hbox attr \DeckAttrbox\space #1{\includegraphics{#2}}\hfil}}
+\newcommand\DeckBlock[2]{\vbox attr \DeckAttrbox\space #1{\offinterlineskip#2}}
+\newcommand\DeckPanel[2]{%
+  \vbox attr \DeckAttrbox\space #1{\offinterlineskip
+    \kern\DeckPanelTop\hbox{\kern\DeckPanelInset\vbox{\advance\hsize by -\DeckPanelInsets\relax #2}\kern\DeckPanelInset}\kern\DeckPanelBottom}}
+\newcommand\DeckRow[2]{\hbox attr \DeckAttrbox\space #1 to \hsize{#2\hfil}}
+\newcommand\DeckCell[3]{%
+  \vtop attr \DeckAttrbox\space #1{\offinterlineskip
+    \hsize=#2\relax\kern\DeckCellPadding
+    \hbox{\kern\DeckCellInset\vbox{\advance\hsize by -\DeckCellInsets\relax #3}\kern\DeckCellInset}\kern\DeckCellPadding}}
+\newcommand\DeckItem[2]{%
+  \hbox{\vtop{\hsize=\DeckListMarkerWidth\offinterlineskip\kern0pt #1}\kern\DeckListMarkerGap
+    \vtop{\advance\hsize by -\DeckListIndent\offinterlineskip\kern0pt #2}}}
+\newcommand\DeckColumns[4]{%
+  \directlua{tex.dimen.DeckLeftWidth=math.floor((tex.hsize-tex.sp("\DeckColumnGap"))*#1/(#1+#2)+0.5)}%
+  \DeckRightWidth=\dimexpr\hsize-\DeckColumnGap-\DeckLeftWidth\relax
+  \hbox{\vtop{\hsize=\DeckLeftWidth\offinterlineskip\kern0pt #3}%
+    \kern\DeckColumnGap\vtop{\hsize=\DeckRightWidth\offinterlineskip\kern0pt #4}}}
+\newcommand\DeckContent[4]{%
+  \shipout\vbox to \DeckPageHeight{\offinterlineskip
+    \vbox attr \DeckAttrbox\space #1{\offinterlineskip\kern\DeckSlideTitleTop
+      \hbox{\kern\DeckSlideTitleInset\vbox{\hsize=\dimexpr\DeckPageWidth-\DeckSlideTitleInsets\relax\offinterlineskip#2}}%
+      \kern\DeckAfterSlideTitle
+      \hbox{\kern\DeckContentInset\vbox{\hsize=\dimexpr\DeckPageWidth-\DeckContentInsets\relax\offinterlineskip#3}}}%
+    \vss #4\kern\DeckFooterBottom}}
+\newcommand\DeckOpening[2]{%
+  \shipout\vbox to \DeckPageHeight{\offinterlineskip\kern\DeckOpeningTop
+    \hbox{\kern\DeckOpeningInset\vbox attr \DeckAttrbox\space #1{\hsize=\dimexpr\DeckPageWidth-\DeckOpeningInsets\relax\offinterlineskip#2}}\vss}}
+\newcommand\DeckSpecialPage[2]{%
+  \shipout\vbox to \DeckPageHeight{\offinterlineskip
+    \vbox attr \DeckAttrbox\space #1 to \DeckPageHeight{\offinterlineskip#2\vss}\vss}}
+\newcommand\DeckPlace[4]{%
+  \vbox to 0pt{\kern #2\hbox to 0pt{\kern #1\vbox{\hsize=#3\relax\offinterlineskip#4}\hss}\vss}}
+\newbox\DeckBottomBox
+\newcommand\DeckPlaceBottom[4]{%
+  \setbox\DeckBottomBox=\vbox{\hsize=#3\relax\offinterlineskip#4}%
+  \vbox to 0pt{\kern\dimexpr#2-\ht\DeckBottomBox-\dp\DeckBottomBox\relax
+    \hbox to 0pt{\kern #1\box\DeckBottomBox\hss}\vss}}
+\newcommand\DeckPlaceFooter[5]{%
+  \setbox\DeckBottomBox=\vbox{\hsize=#4\relax\offinterlineskip#5}%
+  \ifdim\dimexpr\ht\DeckBottomBox+\dp\DeckBottomBox\relax>\dimexpr#3-#2\relax
+    \vbox to 0pt{\kern\dimexpr#3-\ht\DeckBottomBox-\dp\DeckBottomBox\relax
+      \hbox to 0pt{\kern #1\box\DeckBottomBox\hss}\vss}%
+  \else
+    \vbox to 0pt{\kern #2
+      \hbox to 0pt{\kern #1\box\DeckBottomBox\hss}\vss}%
+  \fi}
+\newcommand\DeckFooter[6]{%
+  \hbox attr \DeckAttrbox\space #1 to \DeckPageWidth{%
+    \kern\DeckFooterLeft
+    \if\relax\detokenize{#3}\relax\else
+      \vbox{\hsize=#2\relax\offinterlineskip#3\kern0pt}%
+      \if\relax\detokenize{#5}\relax\else\kern\DeckFooterGap\fi
+    \fi
+    \if\relax\detokenize{#5}\relax\else
+      \vbox{\hsize=#4\relax\offinterlineskip#5\kern0pt}%
+    \fi
+    \hfil
+    \vbox{\hsize=\DeckNumberWidth\offinterlineskip#6\kern0pt}\kern\DeckFooterRight}}

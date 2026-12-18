@@ -1,0 +1,29 @@
+\begin{deck}
+  \title{Animation and numbering}
+  \footer[numbers=on]{Animation fixture}
+  \maketitleslide[id=opening]
+  \begin{slide}[id=animated]{Click once to reveal, then once to remove}
+    \begin{columns}
+      \begin{column}
+        \begin{panel}[id=reveal,kind=alert]{Revealed panel}
+          \begin{enumerate}[id=points]
+            \item The title, panel shapes and items move together.
+            \item Their layout stays fixed.
+          \end{enumerate}
+        \end{panel}
+      \end{column}
+      \begin{column}
+        \para[id=same-click]{Appears with the panel.}
+        \textbox[id=exit-only]{Visible until the second click.}
+      \end{column}
+    \end{columns}
+    \textbox[id=persistent]{This text remains visible.}
+    \appear[step=1]{reveal}
+    \appear[step=1]{same-click}
+    \disappear[step=2]{reveal}
+    \disappear[step=2]{exit-only}
+  \end{slide}
+  \begin{slide}[id=closing]{End}
+    \textbox[id=finished]{The third slide counts the opening slide.}
+  \end{slide}
+\end{deck}

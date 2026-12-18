@@ -1,0 +1,264 @@
+\begin{deck}
+  \title{TSlides: one layout, three formats}
+  \subtitle{An F\# compiler for PDF, PNG, and editable PowerPoint}
+  \author{TSlides}
+  \field{institute}{Compiler tour}
+  \field{date}{PDF, PNG, and PowerPoint}
+  \footer[numbers=on]{TSlides compiler}
+  \maketitleslide[id=opening,layout=madrid-cover]
+
+  \begin{slide}[id=architecture]{How a deck becomes slides}
+    \para[id=overview]{\texttt{TSlides.Cli} runs the pipeline; LuaHBTeX measures \textbf{boxes, lines, and glyphs}. Both exporters use the \emph{same layout IR}, so café keeps its accent in PDF and Office.}
+    \begin{columns}
+      \begin{column}[weight=3]
+        \begin{table}[id=backends,cols=lc|r]{Export backends}
+          \head{Project}{Formats}{Method}
+          \row{\texttt{TSlides.Skia}}{PDF / PNG}{Positioned glyphs and vector assets}
+          \row{\texttt{TSlides.OpenXml}}{PPTX}{Native tables and slide numbers}
+        \end{table}
+        \gap{small}
+        \image[id=fig-flow,width=75]{figures/flow.tikz}{From source to measured layout}
+        \begin{panel}[id=playback,kind=alert]{PowerPoint playback}
+          \para[id=visibility]{Clicks hide or reveal blocks without reflow.}
+        \end{panel}
+      \end{column}
+      \begin{column}[weight=2]
+        \begin{panel}[id=layout,kind=info]{How TSlides.Core measures}
+          \begin{enumerate}[id=method]
+            \item Validate the deck and build assets.
+            \item Join shipout geometry to IDs.\\One TeX point is \math{65\,536} sp.
+          \end{enumerate}
+          \begin{equation}[id=eq-units]
+            x_{\mathrm{PDF}} = \frac{72}{72.27}\,\frac{x_{\mathrm{sp}}}{65536}
+          \end{equation}
+        \end{panel}
+        \begin{panel}[id=commands,kind=example,variant=code]{Build and test}
+          \para[id=snippet]{dotnet build TSlides.slnx\\dotnet test TSlides.slnx}
+        \end{panel}
+      \end{column}
+    \end{columns}
+  \end{slide}
+
+  \begin{slide}[id=authoring]{The authoring contract}
+    \textbox[id=authoring-intro]{A deck stacks blocks on a fixed canvas. Authors choose the structure; the LuaHBTeX template decides where the lines and boxes fit.}
+    \begin{columns}
+      \begin{column}[weight=3]
+        \begin{table}[id=authoring-blocks,cols=ll]{What goes on a slide}
+          \head{Structure}{Authoring choices}
+          \row{Page}{Title or content slide}
+          \row{Flow}{A block stack or two weighted, top-aligned columns}
+          \row{Content}{Text, lists, panels, tables, images, inline math, and equations}
+          \row{Template}{Optional footer text and automatic numbering}
+        \end{table}
+      \end{column}
+      \begin{column}[weight=2]
+        \begin{panel}[id=authoring-rules,kind=info]{Layout rules}
+          \begin{bullets}[id=authoring-list]
+            \item Give slides and blocks unique IDs.
+            \item Animate whole blocks by ID.
+            \item Use forced breaks and preserved spaces for code.
+          \end{bullets}
+        \end{panel}
+        \begin{panel}[id=authoring-snippet,kind=example]{Preserved indentation}
+          \textbox[id=authoring-tree,variant=mono]{deck\\\ \ slide\\\ \ \ \ panel}
+        \end{panel}
+      \end{column}
+    \end{columns}
+  \end{slide}
+
+  \begin{slide}[id=validation]{Validation runs before layout}
+    \textbox[id=validation-command,variant=mono]{tslides validate --manifest examples/compiler-tour/tslides.json}
+    \begin{columns}
+      \begin{column}
+        \begin{panel}[id=validation-source,kind=info]{Source and references}
+          \begin{bullets}[id=validation-checks]
+            \item Check nesting, recognized options, and table row widths.
+            \item Check unique IDs, animation targets, and consecutive click steps.
+            \item Check that literal image paths point to readable assets.
+          \end{bullets}
+        \end{panel}
+      \end{column}
+      \begin{column}
+        \begin{panel}[id=validation-build,kind=alert]{Checks that need a build}
+          \begin{bullets}[id=validation-layout-checks]
+            \item TeX may reject an image job or encounter a missing glyph.
+            \item Measured overflow reports the element ID and the excess in points and scaled points.
+            \item A failed export leaves the previous outputs in place.
+          \end{bullets}
+        \end{panel}
+      \end{column}
+    \end{columns}
+    \para[id=validation-location]{Diagnostics identify the source file, line, column, and relevant element ID.}
+    \para{Validation does not start TeX. Use \texttt{--diagnostics json} for structured output.}
+  \end{slide}
+
+  \begin{slide}[id=measure]{LuaHBTeX measures the final page}
+    \textbox[id=measure-intro]{\texttt{TSlides.Core} turns the validated source into TeX using compiler-owned templates and literal text. LuaHBTeX then performs line breaking, font shaping, and box placement.}
+    \begin{columns}
+      \begin{column}[weight=3]
+        \begin{panel}[id=measure-walk,kind=info]{From TeX boxes to coordinates}
+          \begin{enumerate}[id=measure-steps]
+            \item Tag elements and authored text spans before layout.
+            \item Walk the finished page at \texttt{pre\_shipout\_filter}, accumulating shifts and effective glue.
+            \item Emit page geometry, line baselines, glyph positions, and source ranges as JSON Lines.
+          \end{enumerate}
+        \end{panel}
+      \end{column}
+      \begin{column}[weight=2]
+        \begin{panel}[id=measure-fonts,kind=example]{Pin the font files}
+          \begin{bullets}[id=measure-font-list]
+            \item CMU Sans Serif for prose.
+            \item CMU Typewriter for snippets.
+             \item DejaVu Math TeX Gyre for display equations.
+          \end{bullets}
+        \end{panel}
+      \end{column}
+    \end{columns}
+    \textbox[id=measure-ligatures]{One shaped glyph can map back to several authored characters, as with the \texttt{ffi} in Office. The IR retains both the positioned glyph and the editable text.}
+  \end{slide}
+
+  \begin{slide}[id=ir]{The layout IR is the shared contract}
+    \textbox[id=ir-intro]{After TeX finishes, F\# joins the measurements to source IDs, styles, assets, and animation steps. Exporters consume this intermediate representation (IR).}
+    \begin{table}[id=ir-records,cols=ll]{What the versioned JSON contains}
+      \head{Record}{Information kept for export}
+      \row{Deck and slide}{Canvas, layout, slide ID, number, and paint order}
+      \row{Text and table}{Logical text, line and glyph positions, cell bounds, and row heights}
+      \row{Resources}{Relative font and image paths, font hashes, and asset crop sizes}
+      \row{Interaction}{Ordered click steps and their target block IDs}
+    \end{table}
+    \textbox[id=ir-command,variant=mono]{tslides build --manifest examples/compiler-tour/tslides.json --emit-ir}
+  \end{slide}
+
+  \begin{slide}[id=geometry]{One geometry, different output units}
+    \textbox[id=geometry-intro]{The IR uses a top-left origin and integer TeX scaled points. Set the output units only when painting a PDF, rasterizing a PNG, or writing DrawingML.}
+    \begin{columns}
+      \begin{column}[weight=2]
+        \begin{panel}[id=geometry-units,kind=info]{One physical inch}
+          \begin{bullets}[id=geometry-list]
+            \item 72.27 TeX points; 65,536 scaled points per TeX point.
+            \item 72 PDF points or about 305 pixels at the preview resolution.
+            \item 914,400 English Metric Units (EMUs) in DrawingML.
+          \end{bullets}
+        \end{panel}
+      \end{column}
+      \begin{column}[weight=3]
+        \image[id=geometry-chart,width=87]{figures/geometry.tikz}{The 160 mm canvas is 1,920 pixels wide}
+      \end{column}
+    \end{columns}
+  \end{slide}
+
+  \begin{slide}[id=assets]{Figures and display math travel as assets}
+    \textbox[id=assets-intro]{Image jobs produce a tight PDF, a self-contained SVG, and a PNG fallback. The slide layout reserves their measured proportions and keeps captions editable.}
+    \begin{columns}
+      \begin{column}
+        \begin{panel}[id=assets-images,kind=info]{LaTeX images}
+          \begin{bullets}[id=assets-image-list]
+            \item Embed a prepared PDF, SVG, PNG, or JPEG.
+            \item Point to a self-contained LaTeX document or a TikZ fragment to build it automatically.
+            \item LaTeX interprets TikZ and PGFPlots. The slide DSL only supplies the path, width, and caption.
+          \end{bullets}
+        \end{panel}
+      \end{column}
+      \begin{column}
+        \begin{panel}[id=assets-math,kind=example]{Math with a measured baseline}
+          \textbox[id=assets-baseline]{Inline formulas stay editable with the surrounding text. Display formulas use the image pipeline and stay vector in PowerPoint.}
+          \begin{equation}[id=assets-matrix]
+            \begin{pmatrix}x_{\mathrm{px}}\\y_{\mathrm{px}}\end{pmatrix}
+            =
+            \begin{pmatrix}\frac{127}{30} & 0\\0 & \frac{127}{30}\end{pmatrix}
+            \begin{pmatrix}x_{\mathrm{PDF}}\\y_{\mathrm{PDF}}\end{pmatrix}
+          \end{equation}
+          \textbox[id=assets-matrix-caption]{The preview has about 4.23 pixels per PDF point.}
+        \end{panel}
+      \end{column}
+    \end{columns}
+  \end{slide}
+
+  \begin{slide}[id=raster-vector]{Skia renders both PDF and PNG}
+    \textbox[id=raster-intro]{One renderer draws the background, panels, grids, positioned glyphs, and SVG pictures in IR paint order. The destination changes; the layout stays fixed.}
+    \begin{columns}
+      \begin{column}
+        \begin{panel}[id=raster-pdf,kind=info]{PDF}
+          \begin{bullets}[id=raster-pdf-list]
+            \item One 160 by 90 mm page per click state.
+            \item Positioned text uses the bundled CMU faces.
+            \item Vector art remains sharp when zoomed.
+          \end{bullets}
+        \end{panel}
+      \end{column}
+      \begin{column}
+        \begin{panel}[id=raster-png,kind=example]{PNG}
+          \begin{bullets}[id=raster-png-list]
+            \item One 1,920 by 1,080 pixel image per click state.
+            \item Useful for review without PowerPoint or installed fonts.
+            \item The same layout is painted at 12 pixels per millimeter.
+          \end{bullets}
+        \end{panel}
+      \end{column}
+    \end{columns}
+    \textbox[id=raster-static]{\texttt{NoAnimation.pdf} shows every block on one page per authored slide.}
+  \end{slide}
+
+  \begin{slide}[id=powerpoint]{What stays editable in PowerPoint}
+    \textbox[id=powerpoint-intro]{\texttt{TSlides.OpenXml} writes the presentation package directly. The slide master and layouts provide title and footer slots; the IR supplies positions and sizes.}
+    \begin{table}[id=powerpoint-parts,cols=ll]{How measured content becomes native objects}
+      \head{Content}{PowerPoint representation}
+      \row{Prose and captions}{Styled text runs with explicit line breaks}
+      \row{Panels and tables}{Shapes, cells, and measured row and column sizes}
+      \row{Footer number}{Live field; title slides count without showing a number}
+      \row{Figures and display equations}{Outlined SVG pictures with PNG fallbacks}
+    \end{table}
+    \begin{panel}[id=powerpoint-fonts,kind=alert]{Retain the intended text metrics}
+      \textbox[id=powerpoint-font-note]{The PPTX embeds the CMU font families it uses, plus DejaVu Sans if an inline symbol needs it.}
+    \end{panel}
+  \end{slide}
+
+  \begin{slide}[id=clicks]{Two clicks, one slide}
+    \textbox[id=clicks-intro]{Try this slide in PowerPoint or Impress. The columns keep their positions as blocks appear and disappear. PDF and PNG show the initial state and a frame after each click.}
+    \begin{columns}
+      \begin{column}
+        \begin{panel}[id=clicks-fixed,kind=info]{Always visible}
+          \textbox[id=clicks-fixed-text]{This panel is outside the click sequence.}
+        \end{panel}
+        \begin{panel}[id=clicks-temporary,kind=example]{First click: reveal}
+          \textbox[id=clicks-temporary-text]{This panel appears, then leaves on click two.}
+        \end{panel}
+      \end{column}
+      \begin{column}
+        \begin{panel}[id=clicks-together,kind=example]{Same click, second target}
+          \textbox[id=clicks-together-text]{This panel appears with the left panel and stays.}
+        \end{panel}
+        \begin{panel}[id=clicks-exit,kind=alert]{Second click: hide}
+          \textbox[id=clicks-exit-text]{This panel starts visible and leaves on click two.}
+        \end{panel}
+      \end{column}
+    \end{columns}
+    \appear[step=1]{clicks-temporary}
+    \appear[step=1]{clicks-together}
+    \disappear[step=2]{clicks-temporary}
+    \disappear[step=2]{clicks-exit}
+  \end{slide}
+
+  \begin{slide}[id=verify]{Build and inspect the compiler tour}
+    \textbox[id=verify-intro]{Run these commands from the repository root with \texttt{tslides} on your path.}
+    \textbox[id=verify-commands,variant=mono]{dotnet build TSlides.slnx\\dotnet test TSlides.slnx\\tslides build --manifest examples/compiler-tour/tslides.json}
+    \begin{columns}
+      \begin{column}
+        \begin{panel}[id=verify-outputs,kind=info]{Find the outputs}
+          \begin{bullets}[id=verify-output-list]
+            \item PDF, PPTX, and PNGs in \texttt{build/compiler-tour/}.
+            \item Add \texttt{--emit-ir} to save the layout and assets.
+          \end{bullets}
+        \end{panel}
+      \end{column}
+      \begin{column}
+        \begin{panel}[id=verify-checks,kind=example]{What to compare}
+          \begin{bullets}[id=verify-check-list]
+            \item Check wrapping, row heights, captions, and numbers across renderers.
+            \item Test click order separately in slideshow mode.
+          \end{bullets}
+        \end{panel}
+      \end{column}
+    \end{columns}
+  \end{slide}
+\end{deck}

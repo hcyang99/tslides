@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tslides.local/schemas/tslides-template-v1.schema.json",
+  "title": "TSlides template overrides (v1)",
+  "description": "A partial template merged recursively onto the bundled default template. Canvas dimensions are millimeters; text, spacing, and table measurements are points.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "pattern": "\\S" },
+    "fonts": {
+      "type": "object",
+      "description": "sans and mono are built-in text families; other properties declare named text families usable by layout text boxes.",
+      "additionalProperties": { "$ref": "#/$defs/fontFamily" },
+      "properties": {
+        "sans": { "$ref": "#/$defs/fontFamily" },
+        "mono": { "$ref": "#/$defs/fontFamily" },
+        "inlineMathFallback": { "$ref": "#/$defs/fontFile" },
+        "displayMath": { "$ref": "#/$defs/fontFile" }
+      }
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "widthMm": { "$ref": "#/$defs/canvasLength" },
+        "heightMm": { "$ref": "#/$defs/canvasLength" }
+      }
+    },
+    "colors": { "$ref": "#/$defs/palette" },
+    "figureColors": { "$ref": "#/$defs/palette" },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "openingTitle": { "$ref": "#/$defs/size" },
+        "subtitle": { "$ref": "#/$defs/size" },
+        "author": { "$ref": "#/$defs/size" },
+        "slideTitle": { "$ref": "#/$defs/size" },
+        "footer": { "$ref": "#/$defs/size" },
+        "prose": { "$ref": "#/$defs/size" },
+        "proseLeading": { "$ref": "#/$defs/size" },
+        "nonProseLeadingRatio": { "type": "number", "minimum": 1, "maximum": 4 },
+        "mono": { "$ref": "#/$defs/size" },
+        "list": { "$ref": "#/$defs/size" },
+        "panelTitle": { "$ref": "#/$defs/size" },
+        "panelBody": { "$ref": "#/$defs/size" },
+        "code": { "$ref": "#/$defs/size" },
+        "table": { "$ref": "#/$defs/size" },
+        "tableCaption": { "$ref": "#/$defs/size" },
+        "figureCaption": { "$ref": "#/$defs/size" },
+        "displayMath": { "$ref": "#/$defs/size" },
+        "panelMath": { "$ref": "#/$defs/size" }
+      }
+    },
+    "spacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "slideTitleTop": { "$ref": "#/$defs/nonnegative" },
+        "slideTitleInset": { "$ref": "#/$defs/nonnegative" },
+        "contentInset": { "$ref": "#/$defs/nonnegative" },
+        "afterSlideTitle": { "$ref": "#/$defs/nonnegative" },
+        "openingTop": { "$ref": "#/$defs/nonnegative" },
+        "openingInset": { "$ref": "#/$defs/nonnegative" },
+        "afterOpeningTitle": { "$ref": "#/$defs/nonnegative" },
+        "afterSubtitle": { "$ref": "#/$defs/nonnegative" },
+        "openingBottomClearance": { "$ref": "#/$defs/nonnegative" },
+        "contentBottomClearance": { "$ref": "#/$defs/nonnegative" },
+        "footerLeft": { "$ref": "#/$defs/nonnegative" },
+        "footerRight": { "$ref": "#/$defs/nonnegative" },
+        "footerBottom": { "$ref": "#/$defs/nonnegative" },
+        "footerGap": { "$ref": "#/$defs/nonnegative" },
+        "footerClearance": { "$ref": "#/$defs/nonnegative" },
+        "numberWidth": { "$ref": "#/$defs/positive" },
+        "columnGap": { "$ref": "#/$defs/nonnegative" },
+        "panelTop": { "$ref": "#/$defs/nonnegative" },
+        "panelBottom": { "$ref": "#/$defs/nonnegative" },
+        "panelInset": { "$ref": "#/$defs/nonnegative" },
+        "panelStripPadding": { "$ref": "#/$defs/nonnegative" },
+        "panelTitleGap": { "$ref": "#/$defs/nonnegative" },
+        "panelCorner": { "$ref": "#/$defs/nonnegative" },
+        "blockGap": { "$ref": "#/$defs/nonnegative" },
+        "paragraphGap": { "$ref": "#/$defs/nonnegative" },
+        "listGap": { "$ref": "#/$defs/nonnegative" },
+        "smallGap": { "$ref": "#/$defs/nonnegative" },
+        "mediumGap": { "$ref": "#/$defs/nonnegative" },
+        "largeGap": { "$ref": "#/$defs/nonnegative" },
+        "listMarkerWidth": { "$ref": "#/$defs/positive" },
+        "listMarkerGap": { "$ref": "#/$defs/nonnegative" },
+        "bulletSize": { "$ref": "#/$defs/positive" },
+        "bulletInset": { "$ref": "#/$defs/nonnegative" },
+        "slideBulletRise": { "$ref": "#/$defs/nonnegative" },
+        "panelBulletRise": { "$ref": "#/$defs/nonnegative" },
+        "figureCaptionGap": { "$ref": "#/$defs/nonnegative" }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cellInset": { "$ref": "#/$defs/tableMeasure" },
+        "cellPadding": { "$ref": "#/$defs/tableMeasure" },
+        "captionGap": { "$ref": "#/$defs/tableMeasure" },
+        "outerRule": { "$ref": "#/$defs/tableMeasure" },
+        "innerRule": { "$ref": "#/$defs/tableMeasure" }
+      }
+    },
+    "footers": {
+      "type": "object",
+      "description": "Optional default footer text for managed slides and custom-layout footer fields. Slide declarations override deck declarations, which override these defaults. Newlines produce line breaks.",
+      "additionalProperties": false,
+      "properties": {
+        "left": { "type": "string" },
+        "right": { "type": "string" }
+      }
+    },
+    "backgrounds": {
+      "type": "object",
+      "description": "Named decorative backgrounds shared by managed-slide overrides (background=NAME) and custom layouts. 'default' is used when a managed slide does not override it; 'none' is reserved for disabling background artwork with the template base color.",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/background" }
+    },
+    "layouts": {
+      "type": "object",
+      "description": "Named layouts for custom cover/divider slides. The names 'title' and 'content' are reserved for built-in managed layouts.",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/layout" }
+    }
+  },
+  "$defs": {
+    "background": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "backgroundColor": { "$ref": "#/$defs/color" },
+        "artwork": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/artwork" }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Name of a background declared under backgrounds. Defaults to default."
+        },
+        "textBoxes": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": { "$ref": "#/$defs/textBox" }
+        }
+      }
+    },
+    "artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src"],
+      "properties": {
+        "src": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Rendered artwork (single-page PDF, SVG, PNG, or JPEG), relative to the template file that declares it."
+        },
+        "rectMm": { "$ref": "#/$defs/rectMm" },
+        "fit": {
+          "enum": ["cover", "contain"],
+          "description": "cover fills and crops the rectangle; contain preserves the whole image. Defaults to cover when rectMm is omitted and contain otherwise."
+        }
+      }
+    },
+    "textBox": {
+      "type": "object",
+      "description": "A text box override. rectMm and sizePt must be present after merging.",
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "pattern": "^(slideNumber|footerLeft|footerRight|[a-z][a-z0-9-]*)$",
+          "not": { "const": "content" },
+          "description": "Deck metadata or \\field value shown in this box: title, subtitle, author, footer (or footerLeft/footer-left), footerRight/footer-right, slideNumber, or a custom field. Defaults to the box name. Footer-left/footer-right anchors sit on the bottom of rectMm and grow upward. Custom layouts do not support flowing body content."
+        },
+        "rectMm": { "$ref": "#/$defs/rectMm" },
+        "font": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "sans, mono, or a named family declared under fonts. Defaults to sans."
+        },
+        "sizePt": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 400,
+          "description": "Text size in points."
+        },
+        "align": { "enum": ["left", "center", "right"] },
+        "bold": { "type": "boolean" },
+        "italic": { "type": "boolean" },
+        "color": { "$ref": "#/$defs/color" }
+      }
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^[0-9A-Fa-f]{6}$"
+    },
+    "rectMm": {
+      "type": "array",
+      "description": "Rectangle as [x, y, width, height] in millimeters from the top-left canvas corner.",
+      "items": { "type": "number" },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "palette": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+      "additionalProperties": { "type": "string", "pattern": "^[0-9A-Fa-f]{6}$" }
+    },
+    "fontFile": { "type": "string", "pattern": "\\S" },
+    "fontFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["regular", "bold", "italic", "boldItalic"],
+      "properties": {
+        "regular": { "$ref": "#/$defs/fontFile" },
+        "bold": { "$ref": "#/$defs/fontFile" },
+        "italic": { "$ref": "#/$defs/fontFile" },
+        "boldItalic": { "$ref": "#/$defs/fontFile" }
+      }
+    },
+    "canvasLength": { "type": "number", "minimum": 25.4, "maximum": 1422.4 },
+    "size": { "type": "number", "minimum": 1, "maximum": 400 },
+    "positive": { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 },
+    "nonnegative": { "type": "number", "minimum": 0, "maximum": 4000 },
+    "tableMeasure": { "type": "number", "minimum": 0, "maximum": 100 }
+  }
+}

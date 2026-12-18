@@ -1,0 +1,18 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.3.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TSlides.Core/TSlides.Core.fsproj" />
+    <Compile Include="Builder.fs" />
+    <Compile Include="Media.fs" />
+    <Compile Include="Theme.fs" />
+    <Compile Include="Content.fs" />
+    <Compile Include="Fonts.fs" />
+    <Compile Include="Export.fs" />
+  </ItemGroup>
+</Project>

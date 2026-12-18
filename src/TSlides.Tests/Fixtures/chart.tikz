@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+  \begin{axis}[deck axis, width=9cm, height=4cm, xlabel=Sample size, ylabel=Error,
+    xmin=10, xmax=100, ymin=0, ymax=1]
+    \addplot[Orange, thick, mark=*] coordinates {(10,0.8) (30,0.54) (60,0.31) (100,0.27)};
+    \addplot[Green, thick, mark=square*] coordinates {(10,0.62) (30,0.3) (60,0.23) (100,0.12)};
+  \end{axis}
+\end{tikzpicture}
